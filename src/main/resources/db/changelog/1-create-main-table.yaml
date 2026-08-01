@@ -1,0 +1,170 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-08-01-00-create-import-files
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE import_files (
+                  id              BIGSERIAL PRIMARY KEY,
+                  file_name       VARCHAR(255) NOT NULL,
+                  source_type     VARCHAR(30)  NOT NULL,
+                  status          VARCHAR(20)  NOT NULL DEFAULT 'RECEIVED',
+                  records_count   INTEGER,
+                  error_message   TEXT,
+                  received_at     TIMESTAMP    NOT NULL DEFAULT now(),
+                  processed_at    TIMESTAMP
+              );
+              
+              CREATE INDEX idx_import_files_status ON import_files(status);
+              CREATE INDEX idx_import_files_source_type ON import_files(source_type);
+      rollback:
+        - sql:
+            sql: DROP TABLE IF EXISTS import_files;
+
+  - changeSet:
+      id: 2026-08-01-01-create-operations-partitioned
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE operations (
+                  id              BIGSERIAL NOT NULL,
+                  external_id     VARCHAR(100) NOT NULL,
+                  import_file_id  BIGINT,
+                  operation_type  VARCHAR(30)  NOT NULL,
+                  category        VARCHAR(50),
+                  amount          NUMERIC(15,2) NOT NULL,
+                  currency        VARCHAR(3)   NOT NULL DEFAULT 'RUB',
+                  status          VARCHAR(20)  NOT NULL DEFAULT 'NEW',
+                  payload         JSONB,
+                  operation_date  TIMESTAMP    NOT NULL,
+                  created_at      TIMESTAMP    NOT NULL DEFAULT now(),
+                  updated_at      TIMESTAMP    NOT NULL DEFAULT now(),
+                  PRIMARY KEY (id, operation_date)
+              ) PARTITION BY RANGE (operation_date);
+
+              CREATE INDEX idx_operations_status ON operations(status);
+              CREATE INDEX idx_operations_type_category ON operations(operation_type, category);
+
+  - changeSet:
+      id: 2026-08-01-02-create-operation-history-partitioned
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE operation_history (
+                  id              BIGSERIAL NOT NULL,
+                  operation_id    BIGINT NOT NULL,
+                  changed_field   VARCHAR(50) NOT NULL,
+                  old_value       TEXT,
+                  new_value       TEXT,
+                  changed_by      VARCHAR(100) NOT NULL,
+                  change_reason   VARCHAR(255),
+                  changed_at      TIMESTAMP NOT NULL DEFAULT now(),
+                  PRIMARY KEY (id, changed_at)
+              ) PARTITION BY RANGE (changed_at);
+
+              CREATE INDEX idx_operation_history_op ON operation_history(operation_id);
+
+  - changeSet:
+      id: 2026-08-01-03-create-partition-function
+      author: dev
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION create_monthly_partition(
+                  p_parent_table TEXT,
+                  p_start_date DATE
+              ) RETURNS VOID AS $$
+              DECLARE
+                  partition_name TEXT;
+                  end_date DATE;
+              BEGIN
+                  partition_name := p_parent_table || '_' || to_char(p_start_date, 'YYYY_MM');
+                  end_date := p_start_date + INTERVAL '1 month';
+
+                  IF NOT EXISTS (SELECT 1 FROM pg_tables WHERE tablename = partition_name) THEN
+                      EXECUTE format(
+                          'CREATE TABLE %I PARTITION OF %I FOR VALUES FROM (%L) TO (%L)',
+                          partition_name, p_parent_table, p_start_date, end_date
+                      );
+                  END IF;
+              END;
+              $$ LANGUAGE plpgsql;
+      rollback:
+        - sql:
+            sql: DROP FUNCTION IF EXISTS create_monthly_partition;
+
+  - changeSet:
+      id: 2026-08-01-04-create-initial-partitions
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              SELECT create_monthly_partition('operations', date_trunc('month', now() - interval '3 months')::date);
+              SELECT create_monthly_partition('operations', date_trunc('month', now() - interval '2 months')::date);
+              SELECT create_monthly_partition('operations', date_trunc('month', now() - interval '1 month')::date);
+              SELECT create_monthly_partition('operations', date_trunc('month', now())::date);
+              SELECT create_monthly_partition('operations', date_trunc('month', now() + interval '1 month')::date);
+              SELECT create_monthly_partition('operations', date_trunc('month', now() + interval '2 months')::date);
+
+              SELECT create_monthly_partition('operation_history', date_trunc('month', now() - interval '3 months')::date);
+              SELECT create_monthly_partition('operation_history', date_trunc('month', now() - interval '2 months')::date);
+              SELECT create_monthly_partition('operation_history', date_trunc('month', now() - interval '1 month')::date);
+              SELECT create_monthly_partition('operation_history', date_trunc('month', now())::date);
+              SELECT create_monthly_partition('operation_history', date_trunc('month', now() + interval '1 month')::date);
+              SELECT create_monthly_partition('operation_history', date_trunc('month', now() + interval '2 months')::date);
+
+  - changeSet:
+      id: 2026-08-01-05-create-reports
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE reports (
+                  id              BIGSERIAL PRIMARY KEY,
+                  name            VARCHAR(255) NOT NULL,
+                  report_type     VARCHAR(30)  NOT NULL,
+                  status          VARCHAR(20)  NOT NULL DEFAULT 'NEW',
+                  period_from     TIMESTAMP    NOT NULL,
+                  period_to       TIMESTAMP    NOT NULL,
+                  file_path       VARCHAR(500),
+                  created_by      VARCHAR(100) NOT NULL,
+                  created_at      TIMESTAMP    NOT NULL DEFAULT now(),
+                  updated_at      TIMESTAMP    NOT NULL DEFAULT now()
+              );
+
+  - changeSet:
+      id: 2026-08-01-06-create-report-operations
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE report_operations (
+                  report_id       BIGINT NOT NULL REFERENCES reports(id),
+                  operation_id    BIGINT NOT NULL,
+                  operation_date  TIMESTAMP NOT NULL,
+                  PRIMARY KEY (report_id, operation_id)
+              );
+
+              CREATE INDEX idx_report_operations_operation ON report_operations(operation_id);
+
+  - changeSet:
+      id: 2026-08-01-07-create-report-history
+      author: dev
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE report_history (
+                  id              BIGSERIAL PRIMARY KEY,
+                  report_id       BIGINT NOT NULL REFERENCES reports(id),
+                  old_status      VARCHAR(20),
+                  new_status      VARCHAR(20) NOT NULL,
+                  changed_by      VARCHAR(100) NOT NULL,
+                  details         JSONB,
+                  changed_at      TIMESTAMP NOT NULL DEFAULT now()
+              );
+
+              CREATE INDEX idx_report_history_report ON report_history(report_id);
