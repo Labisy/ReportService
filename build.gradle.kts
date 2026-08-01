@@ -34,9 +34,8 @@ dependencies {
     jooqGenerator("org.postgresql:postgresql:42.7.4")
     runtimeOnly("org.postgresql:postgresql:42.7.4")
 
-    // --- Миграции ---
-    implementation("org.flywaydb:flyway-core")
-    implementation("org.flywaydb:flyway-database-postgresql")
+    // --- Migrations ---
+    implementation("org.liquibase:liquibase-core")
 
     // --- Lombok ---
     compileOnly("org.projectlombok:lombok:1.18.34")
@@ -47,7 +46,7 @@ dependencies {
     // --- Logback ---
     implementation("net.logstash.logback:logstash-logback-encoder:8.0")
 
-    // --- Тесты ---
+    // --- Tests ---
     testImplementation("org.springframework.boot:spring-boot-starter-test") {
         exclude(group = "org.junit.vintage", module = "junit-vintage-engine")
     }
@@ -55,8 +54,6 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.12.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.12.0")
     testImplementation("org.springframework.security:spring-security-test")
-
-    // --- Интеграционные тесты ---
     testImplementation("org.testcontainers:junit-jupiter:1.20.1")
     testImplementation("org.testcontainers:postgresql:1.20.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
