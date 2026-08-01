@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/reporting_db
+    username: postgres
+    password: postgres
+    hikari:
+      maximum-pool-size: 5
+
+  jooq:
+    sql-dialect: POSTGRES
+
+  flyway:
+    clean-disabled: false
+
+logging:
+  level:
+    ru.tomsoyer.reporting: DEBUG
+    org.jooq.tools.LoggerListener: DEBUG
+
+app:
+  reporting:
+    default-page-size: 20
