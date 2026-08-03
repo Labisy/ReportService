@@ -8,6 +8,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.stepchenkov.entity.PageResponse;
 import ru.stepchenkov.entity.operations.OperationSearchRq;
 import ru.stepchenkov.entity.operations.OperationSearchRs;
 import ru.stepchenkov.service.OperationService;
@@ -25,9 +26,9 @@ public class OperationController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<OperationSearchRs>> getOperations(
+    public PageResponse<OperationSearchRs> getOperations(
             @ModelAttribute OperationSearchRq request,
             @PageableDefault(size = 20, sort = "operationDate", direction = Sort.Direction.DESC) Pageable pageable) {
-        return ResponseEntity.ok(operationService.getOperations(request, pageable));
+        return PageResponse.from(operationService.getOperations(request, pageable));
     }
 }
