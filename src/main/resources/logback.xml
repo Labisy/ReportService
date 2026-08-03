@@ -32,20 +32,19 @@
     </appender>
 
     <springProfile name="local">
-        <logger name="ru.tomsoyer.reporting" level="DEBUG" additivity="false">
+        <logger name="ru.stepchenkov.reporting" level="DEBUG" additivity="false">
             <appender-ref ref="CONSOLE"/>
         </logger>
-        <logger name="org.jooq" level="DEBUG"/>
+
+        <logger name="ru.stepchenkov" level="DEBUG" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+        </logger>
+
         <logger name="org.springframework.web" level="DEBUG"/>
+        <logger name="org.jooq.Constants" level="WARN"/>
+
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
-        </root>
-    </springProfile>
-
-    <springProfile name="!local">
-        <root level="INFO">
-            <appender-ref ref="JSON_CONSOLE"/>
-            <appender-ref ref="FILE"/>
         </root>
     </springProfile>
 </configuration>
