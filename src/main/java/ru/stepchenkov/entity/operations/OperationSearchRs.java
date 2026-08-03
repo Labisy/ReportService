@@ -1,16 +1,14 @@
 package ru.stepchenkov.entity.operations;
 
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
 @Builder
-public class OperationSearchRs{
+public class OperationSearchRs {
     private Long id;
     private String externalId;
     private Long importFileId;
