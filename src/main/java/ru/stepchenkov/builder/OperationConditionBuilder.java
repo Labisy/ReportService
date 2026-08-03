@@ -58,7 +58,7 @@ public class OperationConditionBuilder {
         BigDecimal amount = request.getAmount();
         AmountSearchType type = request.getAmountSearchType();
 
-        if (amount == null && type == null) return Optional.empty();
+        if (amount == null || type == null) return Optional.empty();
         return Optional.of(switch (type) {
             case EQUAL -> OPERATIONS.AMOUNT.eq(amount);
             case GREATER -> OPERATIONS.AMOUNT.gt(amount);
