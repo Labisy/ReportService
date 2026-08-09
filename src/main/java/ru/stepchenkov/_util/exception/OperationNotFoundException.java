@@ -1,4 +1,4 @@
-package ru.stepchenkov.exception;
+package ru.stepchenkov._util.exception;
 
 import lombok.experimental.StandardException;
 

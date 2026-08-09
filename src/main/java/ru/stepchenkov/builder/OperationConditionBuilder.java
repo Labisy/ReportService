@@ -28,9 +28,9 @@ public class OperationConditionBuilder {
         addIfPresent(conditions, request.getExternalId(), OPERATIONS.EXTERNAL_ID::eq);
         addIfPresent(conditions, request.getImportFileId(), OPERATIONS.IMPORT_FILE_ID::eq);
         addIfPresent(conditions, request.getOperationType(), OPERATIONS.OPERATION_TYPE::eq);
-        addIfPresent(conditions, request.getCategory(), OPERATIONS.CATEGORY::eq);
+        addIfPresent(conditions, request.getCategory(), Enum::name, OPERATIONS.CATEGORY::eq);
         addIfPresent(conditions, request.getCurrency(), OPERATIONS.CURRENCY::eq);
-        addIfPresent(conditions, request.getStatus(), OPERATIONS.STATUS::eq);
+        addIfPresent(conditions, request.getStatus(), Enum::name, OPERATIONS.STATUS::eq);
 
         buildAmountCondition(request).ifPresent(conditions::add);
 
@@ -47,11 +47,21 @@ public class OperationConditionBuilder {
         return conditions.isEmpty() ? DSL.noCondition() : DSL.and(conditions);
     }
 
-    private <T> void addIfPresent(List<Condition> conditions, T value,
-                                  Function<T, Condition> conditionFunction) {
+    private <S, R> void addIfPresent(List<Condition> conditions, S source,
+                                     Function<S, R> extractor,
+                                     Function<R, Condition> conditionFunction) {
+        if (source == null) return;
+
+        R value = extractor.apply(source);
         if (value == null) return;
         if (value instanceof String str && str.isBlank()) return;
+
         conditions.add(conditionFunction.apply(value));
+    }
+
+    private <T> void addIfPresent(List<Condition> conditions, T value,
+                                  Function<T, Condition> conditionFunction) {
+        addIfPresent(conditions, value, Function.identity(), conditionFunction);
     }
 
     private Optional<Condition> buildAmountCondition(OperationSearchRq request) {

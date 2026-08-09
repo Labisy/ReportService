@@ -1,8 +1,8 @@
 package ru.stepchenkov.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -27,7 +27,7 @@ public class OperationController {
 
     @GetMapping
     public PageResponse<OperationSearchRs> getOperations(
-            @ModelAttribute OperationSearchRq request,
+            @Valid @ModelAttribute OperationSearchRq request,
             @PageableDefault(size = 20, sort = "operationDate", direction = Sort.Direction.DESC) Pageable pageable) {
         return PageResponse.from(operationService.getOperations(request, pageable));
     }

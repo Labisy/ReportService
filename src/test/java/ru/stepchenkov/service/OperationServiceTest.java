@@ -14,7 +14,7 @@ import org.springframework.data.domain.Pageable;
 import ru.dev.reporting.jooq.tables.records.OperationsRecord;
 import ru.stepchenkov.entity.operations.OperationSearchRq;
 import ru.stepchenkov.entity.operations.OperationSearchRs;
-import ru.stepchenkov.exception.OperationNotFoundException;
+import ru.stepchenkov._util.exception.OperationNotFoundException;
 import ru.stepchenkov.mapper.OperationsMapper;
 import ru.stepchenkov.repository.OperationRepository;
 

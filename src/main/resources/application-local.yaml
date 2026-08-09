@@ -6,6 +6,11 @@ spring:
     hikari:
       maximum-pool-size: 5
 
+  security:
+    user:
+      name: dev
+      password: dev123
+
   jooq:
     sql-dialect: POSTGRES
 
