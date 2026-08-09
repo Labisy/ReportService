@@ -10,7 +10,7 @@ version = "0.0.1-SNAPSHOT"
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(21))
     }
 }
 
@@ -70,9 +70,9 @@ jooq {
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
                     url = (findProperty("jooqDbUrl") as String?)
-                        ?:  throw GradleException("db_url property is not set")
+                        ?: throw GradleException("db_url property is not set")
                     user = (findProperty("jooqDbUser") as String?)
-                        ?:  throw GradleException("db_user property is not set")
+                        ?: throw GradleException("db_user property is not set")
                     password = (findProperty("jooqDbPassword") as String?)
                         ?: throw GradleException("db_password property is not set")
                 }
@@ -81,6 +81,7 @@ jooq {
                     database.apply {
                         name = "org.jooq.meta.postgres.PostgresDatabase"
                         inputSchema = "public"
+                        withOutputSchemaToDefault(true)
                     }
                     target.apply {
                         packageName = "ru.dev.reporting.jooq"
