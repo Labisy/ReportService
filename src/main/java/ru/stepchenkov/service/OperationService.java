@@ -6,7 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.stepchenkov.entity.operations.OperationSearchRq;
-import ru.stepchenkov.exception.OperationNotFoundException;
+import ru.stepchenkov._util.exception.OperationNotFoundException;
 import ru.stepchenkov.mapper.OperationsMapper;
 import ru.stepchenkov.entity.operations.OperationSearchRs;
 import ru.stepchenkov.repository.OperationRepository;

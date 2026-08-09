@@ -19,10 +19,6 @@ repositories {
 }
 
 dependencies {
-
-}
-
-dependencies {
     // --- Spring Boot ---
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -73,9 +69,12 @@ jooq {
             jooqConfiguration.apply {
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://localhost:5432/reporting_db"
-                    user = "postgres"
-                    password = "postgres"
+                    url = (findProperty("jooqDbUrl") as String?)
+                        ?:  throw GradleException("db_url property is not set")
+                    user = (findProperty("jooqDbUser") as String?)
+                        ?:  throw GradleException("db_user property is not set")
+                    password = (findProperty("jooqDbPassword") as String?)
+                        ?: throw GradleException("db_password property is not set")
                 }
                 generator.apply {
                     name = "org.jooq.codegen.JavaGenerator"
