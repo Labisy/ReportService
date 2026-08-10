@@ -1,6 +1,6 @@
 # Reporting Service
 
-A backend service for importing, storing, searching, and reporting on financial operations. Built with Java 17, Spring Boot, and jOOQ (no JPA/Hibernate), designed for high-throughput operational data with monthly partitioning, flexible dynamic search, and audit history tracking.
+A backend service for importing, storing, searching, and reporting on financial operations. Built with Java 21, Spring Boot, and jOOQ (no JPA/Hibernate), designed for high-throughput operational data with monthly partitioning, flexible dynamic search, and audit history tracking.
 
 ## Overview
 
